@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVI PromptCraft Studio - Stable Video Infinity GUI</title>
+    <style>
+        /* Modern Cyberpunk / High-Tech Dark Style Sheet - 100% Offline Compatible */
+        :root {
+            --bg-base: #070a13;
+            --bg-panel: #0d1222;
+            --bg-input: #141b30;
+            --border-color: #1e294b;
+            --border-glow: #3b82f6;
+            --color-primary: #06b6d4;
+            --color-secondary: #d946ef;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-text-main: #f8fafc;
+            --color-text-muted: #94a3b8;
+            --glow-cyan: 0 0 15px rgba(6, 182, 212, 0.35);
+            --glow-magenta: 0 0 15px rgba(217, 70, 239, 0.35);
+            --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--color-text-main);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(217, 70, 239, 0.05) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.005) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.005) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(13, 18, 34, 0.75);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            color: var(--color-primary);
+            filter: drop-shadow(var(--glow-cyan));
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text span {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.25);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            box-shadow: var(--glow-cyan);
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+            opacity: 0.7;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-title i {
+            color: var(--color-primary);
+        }
+
+        /* Navigation Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(7, 10, 19, 0.5);
+            padding: 0.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            padding: 0.6rem 1rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-input);
+            color: var(--color-primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* Form Controls */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .label-desc {
+            font-size: 0.75rem;
+            font-weight: normal;
+            color: var(--color-text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"], textarea, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--color-text-main);
+            padding: 0.75rem 1rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Checkbox & Grid selectors */
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .check-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            user-select: none;
+        }
+
+        .check-card input[type="checkbox"] {
+            accent-color: var(--color-primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .check-card span {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .check-card:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .check-card.checked {
+            border-color: var(--color-primary);
+            background: rgba(6, 182, 212, 0.05);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.05);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--color-primary), #0284c7);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: var(--glow-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 75, 0.5);
+            border: 1px solid var(--border-color);
+            color: var(--color-text-main);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 41, 75, 0.8);
+            border-color: var(--color-primary);
+            box-shadow: none;
+            transform: translateY(-1px);
+        }
+
+        .btn-magenta {
+            background: linear-gradient(135deg, var(--color-secondary), #b027b5);
+            box-shadow: var(--glow-magenta);
+        }
+
+        .btn-magenta:hover {
+            box-shadow: 0 0 20px rgba(217, 70, 239, 0.5);
+        }
+
+        /* Dual Sliders */
+        .slider-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .slider-container {
+            background: rgba(7, 10, 19, 0.3);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .slider-value {
+            color: var(--color-primary);
+            font-family: monospace;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            background: var(--border-color);
+            outline: none;
+            border-radius: 3px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
+        }
+
+        /* Timeline Styles */
+        .timeline-section {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(7, 10, 19, 0.4);
+            padding: 1rem;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--color-text-muted);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.4rem;
+        }
+
+        .timeline-track {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-primary);
+        }
+
+        .timeline-node {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--color-primary);
+            border-radius: 6px;
+            padding: 0.75rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .timeline-node.active-render {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.15);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .node-index {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--color-primary);
+            font-size: 0.75rem;
+            font-weight: 800;
+            border-radius: 4px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: monospace;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .node-details {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .node-time {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .node-prompt {
+            font-size: 0.8rem;
+            color: var(--color-text-main);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        .node-prompt-full {
+            display: none;
+            font-size: 0.8rem;
+            color: var(--color-text-main);
+            background: rgba(0,0,0,0.2);
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.25rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            white-space: pre-wrap;
+            font-family: inherit;
+        }
+
+        .node-meta {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.7rem;
+            color: var(--color-text-muted);
+            font-family: monospace;
+            margin-top: 0.25rem;
+        }
+
+        .node-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .node-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            padding: 0.2rem;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .node-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--color-primary);
+        }
+
+        /* Visualization Station */
+        .vis-screen {
+            background: #04060b;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Procedural Canvas & Simulated Player */
+        #renderCanvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            display: block;
+        }
+
+        .vis-hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 3;
+            pointer-events: none;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.5);
+        }
+
+        .vis-hud-bottom {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 3;
+            pointer-events: none;
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            text-shadow: 0 0 5px rgba(6, 182, 212, 0.5);
+        }
+
+        .progress-bar-container {
+            width: 60%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            box-shadow: var(--glow-cyan);
+            transition: width 0.1s linear;
+        }
+
+        /* Error Heatmap Grid */
+        .heatmap-section {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: rgba(7, 10, 19, 0.5);
+            padding: 0.85rem;
+        }
+
+        .heatmap-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--color-text-muted);
+        }
+
+        .heatmap-grid-canvas {
+            width: 100%;
+            height: 45px;
+            background: #050811;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: block;
+        }
+
+        /* Console Terminal style */
+        .terminal {
+            background: #03050a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            color: #10b981;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            height: 150px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .terminal-line {
+            line-height: 1.4;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .term-timestamp {
+            color: var(--color-text-muted);
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .term-system {
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        .term-error-recycled {
+            color: var(--color-secondary);
+            font-weight: bold;
+        }
+
+        /* Code Block Container */
+        .code-container {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: #04060b;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-header {
+            background: rgba(13, 18, 34, 0.8);
+            padding: 0.5rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+        }
+
+        .code-tabs {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .code-tab {
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            padding: 0.3rem 0.6rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .code-tab.active {
+            background: var(--bg-input);
+            color: var(--color-primary);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .code-content-pre {
+            padding: 1rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            overflow-x: auto;
+            max-height: 180px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--color-text-main);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+
+        /* Quick Tips Wiki Row */
+        .wiki-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .wiki-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .wiki-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .wiki-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .wiki-card-text {
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+            line-height: 1.4;
+        }
+
+        /* Animations */
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.25)); }
+            50% { filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.5)); }
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; box-shadow: var(--glow-cyan); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Specialized File Selectors style */
+        .file-dropzone {
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            background: rgba(7, 10, 19, 0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            color: var(--color-text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .file-dropzone:hover {
+            border-color: var(--color-primary);
+            background: rgba(6, 182, 212, 0.02);
+            color: var(--color-text-main);
+        }
+
+        /* Utility helper classes */
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .hidden { display: none !important; }
+        .w-full { width: 100%; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .font-mono { font-family: monospace; }
+        .text-xs { font-size: 0.7rem; }
+        .text-primary { color: var(--color-primary); }
+        .text-secondary { color: var(--color-secondary); }
+        .text-success { color: var(--color-success); }
+        .text-warning { color: var(--color-warning); }
+        .text-muted { color: var(--color-text-muted); }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <header>
+        <div class="logo-group">
+            <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.1"/>
+            </svg>
+            <div class="logo-text">
+                <h1>SVI PROMPTCRAFT STUDIO</h1>
+                <span>Stable Video Infinity Director's Terminal</span>
+            </div>
+        </div>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            <span id="systemStatusLabel">SVI Engine Ready (Simulation/Export mode)</span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+        
+        <!-- Left Column: Controlling Panel & Prompter -->
+        <div class="panel">
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="switchMainTab('prompt-tab')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Prompt Studio
+                </button>
+                <button class="tab-btn" onclick="switchMainTab('advanced-tab')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Advanced Options
+                </button>
+            </div>
+
+            <!-- Tab 1: Prompt Studio (MAIN FEATURE) -->
+            <div id="prompt-tab" class="tab-content active">
+                <div class="form-group">
+                    <label for="baseIdea">
+                        <span>💡 CORE CONCEPT / VISUAL IDEA</span>
+                        <span class="label-desc">SVI prompt streaming generates a continuous video from this theme</span>
+                    </label>
+                    <textarea id="baseIdea" placeholder="e.g., A cybernetic golden eagle flying through high-altitude electrical storm clouds..." rows="3">A cybernetic falcon soaring over a neon-drenched futuristic city, sweeping down between glowing skyscrapers at midnight.</textarea>
+                </div>
+
+                <div class="slider-row">
+                    <div class="form-group">
+                        <label for="cameraBehavior">🎬 Camera Dynamics</label>
+                        <select id="cameraBehavior">
+                            <option value="locked">Locked-On / Rigid Tracker (SVI Default)</option>
+                            <option value="lateral">Lateral Cinematic Track (Side pan)</option>
+                            <option value="sweeping">Sweeping 360° Orbit (High dynamic)</option>
+                            <option value="dolly">Dolly Zoom / Vertigo (Intense focal depth)</option>
+                            <option value="crane">Descending Crane (High to low angle)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="modelMode">🎭 SVI Sub-Model</label>
+                        <select id="modelMode" onchange="onModelModeChange()">
+                            <option value="film">SVI-Film (Continuous Narrative Stream)</option>
+                            <option value="shot">SVI-Shot (Single Scene / High Dynamic)</option>
+                            <option value="tom">SVI-Tom&Jerry (Cartoon Physics & Style)</option>
+                            <option value="talk">SVI-Talk (Audio Speaking Conditioned)</option>
+                            <option value="dance">SVI-Dance (Skeleton Sequence Control)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>⚙️ Micro-Physics & Atmospheric Refinement <span class="label-desc">Crucial to prevent "Slow-Motion" and drift bugs</span></label>
+                    <div class="option-grid">
+                        <div class="check-card checked" onclick="toggleCheckCard(this, 'physics_heat')">
+                            <input type="checkbox" id="physics_heat" checked>
+                            <span>Heat Shimmer</span>
+                        </div>
+                        <div class="check-card checked" onclick="toggleCheckCard(this, 'physics_dust')">
+                            <input type="checkbox" id="physics_dust" checked>
+                            <span>Dust Wake</span>
+                        </div>
+                        <div class="check-card checked" onclick="toggleCheckCard(this, 'physics_fresnel')">
+                            <input type="checkbox" id="physics_fresnel" checked>
+                            <span>Fresnel Shimmers</span>
+                        </div>
+                        <div class="check-card checked" onclick="toggleCheckCard(this, 'physics_fluid')">
+                            <input type="checkbox" id="physics_fluid" checked>
+                            <span>Fluid Friction</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-magenta" onclick="generateSVIStream()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                    Generate SVI Hyper-Verbose Prompt Stream
+                </button>
+
+                <div class="timeline-section">
+                    <div class="timeline-header">
+                        <span>⏳ TIMELINE DIRECTOR: PROMPT STREAM</span>
+                        <span id="timelineClipsCount">5 clips (25 seconds total)</span>
+                    </div>
+                    <div class="timeline-track" id="timelineTrack">
+                        <!-- Dynamic Nodes Generated Here -->
+                        <div style="text-align: center; color: var(--color-text-muted); padding: 2rem; font-size: 0.8rem;">
+                            Click 'Generate Prompt Stream' to build structured 5-second SVI clips.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Advanced SVI Options -->
+            <div id="advanced-tab" class="tab-content">
+                <div class="slider-row">
+                    <div class="form-group">
+                        <label for="baseModel">🌐 Base Model</label>
+                        <select id="baseModel">
+                            <option value="wan-2.1-480p">Wan 2.1-I2V-14B-480P (Official SVI)</option>
+                            <option value="wan-2.2-smooth">Wan 2.2 Smooth Var (Community recommended)</option>
+                            <option value="light-x2v">Light-X2V (Fast - Low Color Drift)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="resolution">🖥️ Resolution Preset</label>
+                        <select id="resolution">
+                            <option value="480x832">480 x 832 (Horizon - Training Optimal)</option>
+                            <option value="832x480">832 x 480 (Vertical Mobile)</option>
+                            <option value="512x512">512 x 512 (Square Cinema)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="slider-row">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>🎞️ Number of Clips</span>
+                            <span class="slider-value" id="val_numClips">5</span>
+                        </div>
+                        <input type="range" id="numClips" min="1" max="15" value="5" step="1" oninput="updateSliderVal('numClips', 'val_numClips'); updateTimelineLengths();">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>🔧 Inference Steps</span>
+                            <span class="slider-value" id="val_numSteps">50</span>
+                        </div>
+                        <input type="range" id="numSteps" min="15" max="100" value="50" step="5" oninput="updateSliderVal('numSteps', 'val_numSteps')">
+                    </div>
+                </div>
+
+                <div class="slider-row">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>🎯 CFG Scale (Text)</span>
+                            <span class="slider-value" id="val_cfgScale">5.0</span>
+                        </div>
+                        <input type="range" id="cfgScale" min="3.0" max="12.0" value="5.0" step="0.5" oninput="updateSliderVal('cfgScale', 'val_cfgScale')">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>🌡️ Drift Temperature</span>
+                            <span class="slider-value" id="val_temp">0.8</span>
+                        </div>
+                        <input type="range" id="temperature" min="0.5" max="1.5" value="0.8" step="0.1" oninput="updateSliderVal('temperature', 'val_temp')">
+                    </div>
+                </div>
+
+                <div class="slider-row">
+                    <div class="form-group">
+                        <label for="seedStrategy">🎲 Seed Strategy</label>
+                        <select id="seedStrategy">
+                            <option value="prime">Prime Rotation (Incremental Primes: 17, 19, 23...)</option>
+                            <option value="svi_standard">SVI Standard (Index * Multiplier: 42, 84, 126...)</option>
+                            <option value="random">True Random (Unique per clip)</option>
+                            <option value="static">Static Seed (Same seed - NOT RECOMMENDED)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="baseSeed">🎲 Starting Base Seed</label>
+                        <input type="text" id="baseSeed" value="42" style="padding: 0.65rem 1rem;">
+                    </div>
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-header">
+                        <span>♻️ Closed-Loop Error Recycling Rate</span>
+                        <span class="slider-value" id="val_errRate">0.85</span>
+                    </div>
+                    <input type="range" id="errRate" min="0.0" max="1.0" value="0.85" step="0.05" oninput="updateSliderVal('errRate', 'val_errRate')">
+                    <span class="text-xs text-muted mt-1" style="display: block;">Controls the percentage of spatial error residuals recycled back into the bidirectional flow step. Recommended: 0.8 - 0.9.</span>
+                </div>
+
+                <!-- Specialized conditioning inputs, hidden by default -->
+                <div id="talkInputGroup" class="form-group hidden">
+                    <label>🎙️ Audio Conditioning (SVI-Talk Mode)</label>
+                    <div class="file-dropzone">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                        <span>Drag & Drop Audio (.wav / .mp3) or click to browse</span>
+                        <span class="text-xs text-muted">Speech wav2vec2 cross-attention maps facial elements</span>
+                    </div>
+                </div>
+
+                <div id="danceInputGroup" class="form-group hidden">
+                    <label>🤸 Skeleton Control (SVI-Dance Mode)</label>
+                    <div class="file-dropzone">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/></svg>
+                        <span>Drag & Drop Skeleton Sequence (dwpose json/gif)</span>
+                        <span class="text-xs text-muted">DWPose sequence coordinates anatomical movement skeleton</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="refImage">📸 Reference Image <span class="label-desc">SVI starting frame (T2V uses T2I starting frame)</span></label>
+                    <div class="file-dropzone" style="flex-direction: row; justify-content: center; gap: 1rem; padding: 0.75rem;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                        <span>data/toy_test/film/frame.jpg (Loaded)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Visualization Renderer & Code Station -->
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-primary"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+                    Interactive Render Monitor
+                </span>
+                <span class="text-xs text-muted font-mono" id="renderResPill">480x832 | H.264</span>
+            </div>
+
+            <!-- Procedural Render screen -->
+            <div class="vis-screen">
+                <div class="grid-overlay"></div>
+                <canvas id="renderCanvas"></canvas>
+                
+                <div class="vis-hud">
+                    <span>SVI CORE PIPELINE: LIVE FEED</span>
+                    <span id="hudFps">24.0 FPS</span>
+                </div>
+                
+                <div class="vis-hud-bottom">
+                    <span id="hudClipTimer">CLIP: 0.0s / 5.0s</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="hudProgressBar"></div>
+                    </div>
+                    <span id="hudTotalTimer">TOTAL: 0.0s</span>
+                </div>
+
+                <!-- Simulation overlay play state -->
+                <div id="playOverlay" style="position: absolute; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 4; cursor: pointer;" onclick="toggleRendering()">
+                    <div style="background: rgba(13, 18, 34, 0.9); border: 1px solid var(--color-primary); padding: 1.5rem 2rem; border-radius: 12px; text-align: center; max-width: 80%; box-shadow: var(--glow-cyan);">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" style="margin-bottom: 0.5rem;"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <h3 style="font-weight: 800; color: white;">LAUNCH PROMPT STREAM</h3>
+                        <p class="text-xs text-muted mt-1">Generates prompt stream and simulates continuous error-recycling feed matching SVI parameters.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error recycling Heatmap visualizer -->
+            <div class="heatmap-section">
+                <div class="heatmap-header">
+                    <span>🔄 Bidirectional Error Recycling Heatmap</span>
+                    <span class="text-xs text-secondary font-mono" id="heatmapResidual">Residual: 0.000 (Corrected)</span>
+                </div>
+                <canvas class="heatmap-grid-canvas" id="heatmapCanvas"></canvas>
+                <div class="flex-between text-xs text-muted mt-1 font-mono">
+                    <span>T-t Forward Error Bank</span>
+                    <span>Self-Correction Rate: 99.4%</span>
+                    <span>T-(T-t) Backward Residual</span>
+                </div>
+            </div>
+
+            <!-- Terminal log output -->
+            <div class="terminal" id="terminalLog">
+                <div class="terminal-line">
+                    <span class="term-timestamp">[12:47:00]</span>
+                    <span class="term-system">[SYSTEM]</span>
+                    <span>SVI Director's Terminal initialized successfully. Ready to craft.</span>
+                </div>
+                <div class="terminal-line">
+                    <span class="term-timestamp">[12:47:02]</span>
+                    <span class="term-system">[SYSTEM]</span>
+                    <span>Tips: For long videos without drift, use 'Prime Seed Rotation' and optimal 480x832 size.</span>
+                </div>
+            </div>
+
+            <!-- Interactive Code & Configuration Hub -->
+            <div class="code-container">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" onclick="switchCodeTab('shell', this)">Shell Command</button>
+                        <button class="code-tab" onclick="switchCodeTab('json', this)">JSON Config</button>
+                        <button class="code-tab" onclick="switchCodeTab('python', this)">Python script</button>
+                    </div>
+                    <button class="copy-btn" onclick="copyCodeContent()">Copy Code</button>
+                </div>
+                <pre class="code-content-pre" id="codeContentPre">Loading code export...</pre>
+            </div>
+
+            <div class="flex-between" style="gap: 1rem;">
+                <button class="btn btn-secondary w-full" onclick="saveConfigToWorkspace()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    Save Config to Workspace
+                </button>
+                <button class="btn w-full" id="launchRenderBtn" onclick="toggleRendering()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Run Local Simulation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVI Wiki Row -->
+    <div class="wiki-row">
+        <div class="wiki-card">
+            <span class="wiki-card-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Why Error Recycling?
+            </span>
+            <p class="wiki-card-text">
+                Standard autoregressive models compound generation errors over time, causing color and quality degradation (color drift) in under 20 seconds. <strong>Stable Video Infinity</strong> solves this by training on historical errors, recycling the residual spatial noises back into the bidirectional flow step, giving infinite consistency!
+            </p>
+        </div>
+        <div class="wiki-card">
+            <span class="wiki-card-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                The "No-Story" Rule
+            </span>
+            <p class="wiki-card-text">
+                To keep physical and logical continuity absolute, SVI prompts must avoid descriptive verbs related to actions or narratives (e.g. "he thinks, he has a backstory"). Instead, describe clinical, visual, and ray-tracing micro-physics of elements explicitly segment-by-segment.
+            </p>
+        </div>
+        <div class="wiki-card">
+            <span class="wiki-card-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 8-8 8-4-4"/></svg>
+                Prime Seed Strategy
+            </span>
+            <p class="wiki-card-text">
+                Using standard sequential seeds (e.g. 1001, 1002, 1003) results in periodic pattern repetitions in multi-segment generation, making the clips feel cyclic. Offsetting seed values using <strong>prime numbers</strong> (e.g., adding 17, 19, 23 per step) eliminates repeating patterns!
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- GLOBAL DATA & CONSTANTS ---
+    const SVI_PROMPTS_LIBRARY = {
+        falcon: [
+            "A hyper-detailed ray-traced shot of a cybernetic falcon gliding through low-altitude lightning storms. Electric blue sparks crackle across its brass-and-copper wing joints, with individual feathers showing metallic grain and microscopic carbon-fiber weave. Shadows on its sleek titanium chest piece shift dynamically with Fresnel glints as flashes illuminate the stormy clouds. The camera is locked-on, tracking the falcon's rapid descent at its exact velocity, capturing the intense wind resistance and micro-vibrations of its metal alloy feathers.",
+            "Continuing with absolute continuity. The cybernetic falcon angles its wings into a tight descent, diving between the vertical columns of a glowing neon-drenched metropolis. The background is a vertical corridor of blue and pink light-wells reflecting off the glossy chrome armor of the bird. Parallax panning of cyber-towers is severe. Dust particles and static electricity sparks are sucked into the bird's turbulent aerodynamic wake, reacting to its heat shimmers.",
+            "Continuing from the previous state. The cybernetic falcon flares its primary wing-tips, breaking its fall as it skims inches above a glossy reflective canal at street level. Water spray is aerosolized in a high-fidelity jet behind it, light refracting through the droplets. Ray-traced reflections of neon billboards bend and warp on the rippling fluid surface. The camera remains tracked at zero relative velocity, maintaining absolute center-focus.",
+            "Continuing seamlessly. The cybernetic falcon shoots upwards into the sky, its thrusters activating with a blue ion hum. Specular highlights of the cityscape flash across its curved optical lenses and copper gears. High-velocity air currents twist around the bird's body, warping the atmosphere with micro-thermal shimmers. Shadows shift from ambient ground lights to high-altitude lightning strikes. Zero fades or scene cuts.",
+            "Concluding the continuous take. The falcon glides smoothly into a stationary hover on a high-altitude copper radio spire. Fluid hydraulic cylinders hiss, releasing steam that swirls and refracts the twilight sky. Specular glints settle as the eagle's visual sensors dim. Micro-vibrations in its wing assemblies slowly dissipate into quiet kinetic stillness."
+        ],
+        car: [
+            "A clinical, ultra-verbose visual sequence of a custom GT-R racecar accelerating on wet asphalt at twilight. The camera tracks laterally, locked onto the car's chrome decals at exact matching velocity. Specific micro-physics describe the compression of the front suspension, the subtle tire sidewall warping under raw torque, and the light refractiveness of the water droplets beaded on the curved white body panels. Fresnel shifting glimmers off the windshield as the overhead streetlamps flash in succession.",
+            "Continuing seamlessly from the previous frame. The racecar transitions into a sharp 45-degree drift into a sweeping curve. Smoke and vaporized water erupt from the spinning rear rubber, swirling in the turbulent wake. Specular lights from the dashboard indicators reflect softly on the driver's glass visor. Background barriers and trees blur into a parallax sweep. Downforce pushes the chassis low, the micro-vibrations of the carbon diffuser visible.",
+            "Continuing with absolute continuity. The drift settles as the racecar straightens, launching down the straightaway. The exhaust pipes emit a faint yellow-blue nitrous shimmer, warming the surrounding air and creating a thermal ripple effect. Ray-traced reflections of neon overhead hoops warp smoothly across the wet carbon-fiber hood. Label and tire markings remain identical and perfectly clear.",
+            "Continuing from the previous state. The car speeds under a high-altitude steel suspension bridge. Shadows cast by the massive girders sweep across the windshield and glossy bodywork with exact geometric physics. Dust particles kicked up from the road surface dance in the headlight beam. Suspensions absorb micro-bumps with high-fidelity dampening.",
+            "Concluding the sequence. The racecar decelerates smoothly, entering a pit lane. Specular highlights from fluorescent crew lamps paint the wet metal panels in stark silver-blue. Heat shimmers still rise from the engine bay, slowly diminishing. The car settles on its wheels, suspension decompressing, maintaining extreme physical realism with zero transitions."
+        ],
+        ocean: [
+            "A deep-sea bioluminescent jellyfish pulsing slowly inside a pitch-black underwater trench. The camera is locked onto the creature's central bell, tracking its rhythmic expansion and contraction. Bioluminescent cyan and purple light emanates from organic channels, refracting through the translucent gelatinous body. Microscopic suspended silt particles and marine snow float in the aquatic vortex, illuminated by the jellyfish's internal glow, swirling in the low-friction fluid currents.",
+            "Continuing seamlessly. The jellyfish pulses deeper into the trench, passing close to a glowing hydrothermal vent. Heat shimmers in the high-pressure water warp the light of its trailing tentacles. Bubbles and mineral particulate drift upward, casting intricate ray-traced shadows on the trench wall. The camera matches the descent perfectly, holding center-frame.",
+            "Continuing with absolute continuity. Multiple bioluminescent tendrils drift and spiral behind the bell, acting as organic sails. Fluid shear stresses distort the hair-thin fibers without breaking. Glowing microorganisms in the water are attracted to the pulsing bell, swirling in its wake with complex vortex physics. Shifting specular glints bounce off the soft tissue.",
+            "Continuing from the previous state. The jellyfish floats into a school of tiny translucent glass shrimp, which scatter in paths of perfect fluid dynamics. Internal organs of the jellyfish pulse with a deep gold tint as it consumes organic particulate, glowing color diffusing slowly through its vascular tissue. Parallax of dark basalt rock formations in the background is slow and heavy.",
+            "Concluding the sequence. The jellyfish drifts into a quiet cavern, its pulsing slowing. Light refraction dims, casting long fading shadows on the surrounding crystal structures. Silt particles settle slowly to the seafloor, maintaining flawless physical continuity with zero edits, fades, or cuts."
+        ],
+        action: [
+            "An ultra-high-fidelity sequence of a parkour runner balancing on a concrete skyscraper edge at sunset, matching the reference image. The camera tracks laterally at a matching speed. The runner pushes off with explosive power, sneakers gripping the gritty aggregate texture of the ledge. Individual threads and loose fibers of his canvas tank top ripple in the headwind. Specular golden rays refract through dust particles, casting long geometric shadows behind him.",
+            "Continuing with absolute continuity. The runner sprints across the roof, leap-jumping over an industrial steel ventilation duct. The camera tilts slightly, matching his vaulting trajectory. Sunlight catches the brushed aluminum surface of the duct, creating an intense specular flash. The compression and extension of the runner's leg muscles are described in anatomical physics, with clothes stretching realistically.",
+            "Continuing from the previous state. The runner leaps across a massive horizontal gap between two skyscrapers. The camera moves in a parallel track in mid-air, matching his exact velocity. Distant high-rises scroll past in intense parallax. Wind currents distort his loose clothing, creating micro-vibrations. Specular reflections from thousands of glass windows below shimmer across his profile.",
+            "Continuing seamlessly. The runner completes the jump, landing in a shoulder-roll on a gravel-coated roof. Tiny gravel stones kick up and bounce with rigid-body collision physics, dust clouds billowing in his wake. Kinetic energy transfers through his limbs, absorbing the impact. Shadows from roof antennas sweep across his body.",
+            "Concluding the sequence. The runner transitions back into a stand, leaning over the far ledge, hands on knees. Sweat droplets on his skin catch the last orange rays of the sun, reflecting tiny points of light. Clothing ripples slowly in the evening breeze as his breathing patterns settle. Absolute temporal consistency maintained."
+        ]
+    };
+
+    let activeMainTab = 'prompt-tab';
+    let activeCodeTab = 'shell';
+    let isRendering = false;
+    let renderInterval = null;
+    let currentClipIndex = 0;
+    let currentFrame = 0;
+    let totalElapsedSeconds = 0;
+    
+    // Canvas context
+    let renderCanvas, ctx;
+    let heatmapCanvas, hCtx;
+    
+    // Current Prompt Stream Data
+    let generatedPrompts = [];
+    let generatedSeeds = [];
+    
+    // --- ON INITIALIZE / RUN ON LOAD ---
+    window.addEventListener('DOMContentLoaded', () => {
+        renderCanvas = document.getElementById('renderCanvas');
+        ctx = renderCanvas.getContext('2d');
+        heatmapCanvas = document.getElementById('heatmapCanvas');
+        hCtx = heatmapCanvas.getContext('2d');
+        
+        // Resize canvas elements
+        resizeCanvas();
+        
+        // Setup initial prompt stream from default prompt
+        generateSVIStream();
+        
+        // Draw initial static screens
+        drawStaticNoise();
+        drawHeatmapNoise();
+        updateCodeBlock();
+    });
+
+    function resizeCanvas() {
+        renderCanvas.width = 640;
+        renderCanvas.height = 360;
+        heatmapCanvas.width = heatmapCanvas.clientWidth;
+        heatmapCanvas.height = heatmapCanvas.clientHeight;
+    }
+
+    // --- MAIN INTERACTION LOGIC ---
+    function switchMainTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        
+        const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+        if (activeBtn) activeBtn.classList.add('active');
+        
+        document.getElementById(tabId).classList.add('active');
+        activeMainTab = tabId;
+    }
+
+    function toggleCheckCard(card, checkboxId) {
+        const checkbox = document.getElementById(checkboxId);
+        checkbox.checked = !checkbox.checked;
+        if (checkbox.checked) {
+            card.classList.add('checked');
+        } else {
+            card.classList.remove('checked');
+        }
+        addTerminalLog("SYSTEM", `Toggled parameter: ${checkboxId} = ${checkbox.checked}`, "#3b82f6");
+        updateCodeBlock();
+    }
+
+    function onModelModeChange() {
+        const mode = document.getElementById('modelMode').value;
+        const numClipsSlider = document.getElementById('numClips');
+        const numStepsSlider = document.getElementById('numSteps');
+        const seedStrategySelect = document.getElementById('seedStrategy');
+        const errSlider = document.getElementById('errRate');
+        
+        // Hide specialised groups
+        document.getElementById('talkInputGroup').classList.add('hidden');
+        document.getElementById('danceInputGroup').classList.add('hidden');
+        
+        if (mode === 'film') {
+            numClipsSlider.value = 5;
+            numStepsSlider.value = 50;
+            errSlider.value = 0.85;
+            seedStrategySelect.value = 'prime';
+            addTerminalLog("SVI-ENGINE", "Configured defaults for SVI-Film. Ideal for cinematic storytelling. Motion Frames: 5.", "#06b6d4");
+        } else if (mode === 'shot') {
+            numClipsSlider.value = 1;
+            numStepsSlider.value = 35;
+            errSlider.value = 0.6;
+            seedStrategySelect.value = 'svi_standard';
+            addTerminalLog("SVI-ENGINE", "Configured defaults for SVI-Shot. Ideal for single high-dynamic actions. Motion Frames: 1.", "#06b6d4");
+        } else if (mode === 'tom') {
+            numClipsSlider.value = 6;
+            numStepsSlider.value = 40;
+            errSlider.value = 0.9;
+            seedStrategySelect.value = 'prime';
+            addTerminalLog("SVI-ENGINE", "Configured defaults for SVI-Tom&Jerry. High error recycling for stylized shapes.", "#06b6d4");
+        } else if (mode === 'talk') {
+            numClipsSlider.value = 10;
+            numStepsSlider.value = 50;
+            errSlider.value = 0.8;
+            seedStrategySelect.value = 'prime';
+            document.getElementById('talkInputGroup').classList.remove('hidden');
+            addTerminalLog("SVI-ENGINE", "Configured defaults for SVI-Talk. Loaded cross-attention facial maps for audio synchronization.", "#d946ef");
+        } else if (mode === 'dance') {
+            numClipsSlider.value = 8;
+            numStepsSlider.value = 50;
+            errSlider.value = 0.85;
+            seedStrategySelect.value = 'prime';
+            document.getElementById('danceInputGroup').classList.remove('hidden');
+            addTerminalLog("SVI-ENGINE", "Configured defaults for SVI-Dance. Ready for skeleton pose matrices.", "#d946ef");
+        }
+        
+        // Force update display values
+        updateSliderVal('numClips', 'val_numClips');
+        updateSliderVal('numSteps', 'val_numSteps');
+        updateSliderVal('errRate', 'val_errRate');
+        
+        generateSVIStream();
+    }
+
+    function updateSliderVal(sliderId, labelId) {
+        const slider = document.getElementById(sliderId);
+        const label = document.getElementById(labelId);
+        label.innerText = slider.value;
+        updateCodeBlock();
+    }
+
+    // --- SVI PROMPT GENERATOR ALGORITHM ---
+    function generateSVIStream() {
+        const baseIdea = document.getElementById('baseIdea').value;
+        const camera = document.getElementById('cameraBehavior').value;
+        const mode = document.getElementById('modelMode').value;
+        const numClips = parseInt(document.getElementById('numClips').value);
+        const baseSeed = parseInt(document.getElementById('baseSeed').value) || 42;
+        const seedStrategy = document.getElementById('seedStrategy').value;
+        
+        generatedPrompts = [];
+        generatedSeeds = [];
+        
+        // Select appropriate prompt templates based on keywords
+        let sourceLibrary = SVI_PROMPTS_LIBRARY.action; // default
+        let ideaLower = baseIdea.toLowerCase();
+        
+        if (ideaLower.includes('falcon') || ideaLower.includes('eagle') || ideaLower.includes('mech') || ideaLower.includes('robot') || ideaLower.includes('cyber')) {
+            sourceLibrary = SVI_PROMPTS_LIBRARY.falcon;
+        } else if (ideaLower.includes('car') || ideaLower.includes('race') || ideaLower.includes('vehicle') || ideaLower.includes('drive') || ideaLower.includes('speed')) {
+            sourceLibrary = SVI_PROMPTS_LIBRARY.car;
+        } else if (ideaLower.includes('ocean') || ideaLower.includes('jellyfish') || ideaLower.includes('water') || ideaLower.includes('sea') || ideaLower.includes('fish')) {
+            sourceLibrary = SVI_PROMPTS_LIBRARY.ocean;
+        } else if (ideaLower.includes('runner') || ideaLower.includes('parkour') || ideaLower.includes('jump') || ideaLower.includes('climb')) {
+            sourceLibrary = SVI_PROMPTS_LIBRARY.action;
+        } else {
+            // Build custom dynamic templates preserving user prompt
+            sourceLibrary = buildCustomSVIStream(baseIdea, camera);
+        }
+
+        // Calculate seeds based on strategy
+        let currentSeed = baseSeed;
+        const primes = [17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79];
+        
+        for (let i = 0; i < numClips; i++) {
+            // Select template prompt (wrap around if numClips exceeds library length)
+            let promptText = sourceLibrary[i % sourceLibrary.length];
+            
+            // Customize camera descriptors if default is not locked
+            if (camera !== 'locked') {
+                promptText = customizeCameraText(promptText, camera);
+            }
+            
+            generatedPrompts.push(promptText);
+            
+            // Seed allocation
+            if (seedStrategy === 'prime') {
+                currentSeed = i === 0 ? baseSeed : currentSeed + primes[i % primes.length];
+            } else if (seedStrategy === 'svi_standard') {
+                currentSeed = baseSeed + (i * 42);
+            } else if (seedStrategy === 'random') {
+                currentSeed = Math.floor(Math.random() * 100000);
+            } else { // static
+                currentSeed = baseSeed;
+            }
+            generatedSeeds.push(currentSeed);
+        }
+
+        // Update Timeline visual nodes
+        renderTimeline();
+        
+        // Update export code
+        updateCodeBlock();
+        
+        addTerminalLog("AI-PROMPT", `Successfully expanded core concept into ${numClips} continuous, physically consistent segments.`, "#10b981");
+    }
+
+    function buildCustomSVIStream(userConcept, camera) {
+        // Generates clinical, micro-physics segments based on custom user prompts
+        const segments = [];
+        const motionAdjectives = ["explosive acceleration", "kinetic trajectory", "high-velocity dynamic sweep", "smooth gravitational descent", "stark decelerating drag"];
+        const reflectionsText = ["Fresnel shifting refractions off metallic trim", "specular ray-traced highlights warping seamlessly", "changing light scatter across curved elements", "dynamic ambient illumination shadows shifting smoothly", "final specular Highlights decompressing to zero velocity"];
+        
+        for (let i = 0; i < 5; i++) {
+            let segTime = `[${i*5}s - ${(i+1)*5}s]`;
+            let prompt = "";
+            if (i === 0) {
+                prompt = `A high-fidelity ray-traced shot establishing: ${userConcept}. The camera is locked-on at zero relative velocity, tracking the subject's exact motion vector. Sharp specular rays casting highly accurate shadows. Micro-vibrations in surfaces from extreme physical velocity. Fresnel highlights shifting smoothly as ambient light evolves.`;
+            } else {
+                prompt = `Continuing with absolute physical continuity from the previous state. The subject undergoes ${motionAdjectives[i % 5]}, maintaining exact positioning within the frame anchor. Background elements move past in high-speed parallax. Dust particles react to the turbulent aerodynamic wake, lit by warm specular light sources. ${reflectionsText[i % 5]}. Zero scene cuts, fades or spatial drifts.`;
+            }
+            segments.push(prompt);
+        }
+        return segments;
+    }
+
+    function customizeCameraText(promptText, cameraType) {
+        const cameraPhrases = {
+            lateral: "The camera maintains a lateral cinematic tracking shot, sweeping smoothly alongside the main anchor point at perfect speed matching.",
+            sweeping: "The camera performs a high-contrast 360-degree orbital sweep around the subject, dynamically rendering shifting reflections.",
+            dolly: "The camera executes an intense cinematic dolly zoom, contracting the focal length to accentuate dramatic spatial depth and perspective.",
+            crane: "The camera decends in a sweeping vertical crane motion, shifting from a dramatic high-angle bird's eye down to a grit-level low angle."
+        };
+        // Replace or prepend the camera descriptor
+        return cameraPhrases[cameraType] + " " + promptText;
+    }
+
+    function renderTimeline() {
+        const track = document.getElementById('timelineTrack');
+        track.innerHTML = '';
+        
+        generatedPrompts.forEach((prompt, index) => {
+            const node = document.createElement('div');
+            node.className = `timeline-node ${index === currentClipIndex && isRendering ? 'active-render' : ''}`;
+            node.id = `timelineNode_${index}`;
+            
+            node.innerHTML = `
+                <div class="node-index">${String(index + 1).padStart(2, '0')}</div>
+                <div class="node-details">
+                    <div class="node-time">
+                        <span>CLIP ${index + 1} (${index * 5}s - ${(index + 1) * 5}s)</span>
+                        <span class="text-secondary">SEED: ${generatedSeeds[index]}</span>
+                    </div>
+                    <div class="node-prompt" id="nodePrompt_text_${index}">${prompt}</div>
+                    <div class="node-prompt-full" id="nodePrompt_full_${index}">${prompt}</div>
+                    <div class="node-meta">
+                        <span>Steps: ${document.getElementById('numSteps').value}</span>
+                        <span>| CFG: ${document.getElementById('cfgScale').value}</span>
+                        <span>| Temp: ${document.getElementById('temperature').value}</span>
+                    </div>
+                </div>
+                <div class="node-actions">
+                    <button class="node-btn" onclick="togglePromptExpansion(${index}, event)" title="Expand Full Text">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                </div>
+            `;
+            track.appendChild(node);
+        });
+
+        document.getElementById('timelineClipsCount').innerText = `${generatedPrompts.length} clips (${generatedPrompts.length * 5} seconds total)`;
+    }
+
+    function togglePromptExpansion(index, event) {
+        event.stopPropagation();
+        const fullPrompt = document.getElementById(`nodePrompt_full_${index}`);
+        const shortPrompt = document.getElementById(`nodePrompt_text_${index}`);
+        const btn = event.currentTarget;
+        
+        if (fullPrompt.style.display === 'block') {
+            fullPrompt.style.display = 'none';
+            shortPrompt.style.display = '-webkit-box';
+            btn.style.transform = 'rotate(0deg)';
+        } else {
+            fullPrompt.style.display = 'block';
+            shortPrompt.style.display = 'none';
+            btn.style.transform = 'rotate(-90deg)';
+        }
+    }
+
+    function updateTimelineLengths() {
+        const numClips = parseInt(document.getElementById('numClips').value);
+        generateSVIStream();
+    }
+
+    // --- LOCAL WORKSPACE CONFIG SAVING ---
+    function saveConfigToWorkspace() {
+        const configData = {
+            base_idea: document.getElementById('baseIdea').value,
+            model_mode: document.getElementById('modelMode').value,
+            base_model: document.getElementById('baseModel').value,
+            resolution: document.getElementById('resolution').value,
+            num_clips: parseInt(document.getElementById('numClips').value),
+            num_steps: parseInt(document.getElementById('numSteps').value),
+            cfg_scale: parseFloat(document.getElementById('cfgScale').value),
+            temperature: parseFloat(document.getElementById('temperature').value),
+            seed_strategy: document.getElementById('seedStrategy').value,
+            starting_seed: parseInt(document.getElementById('baseSeed').value) || 42,
+            error_recycling_rate: parseFloat(document.getElementById('errRate').value),
+            prompts: generatedPrompts,
+            seeds: generatedSeeds
+        };
+
+        // Call our backend API to save
+        addTerminalLog("SYSTEM", "Sending SVI configuration payloads to local workspace...", "#3b82f6");
+        
+        fetch('/api/save_config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(configData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                addTerminalLog("SYSTEM", `✅ Workspace files written! Saved '${data.json_path}' & '${data.sh_path}' to workspace!`, "#10b981");
+                alert(`Successfully saved files directly in your Stable-Video-Infinity workspace!\n\n1. JSON Config: ${data.json_path}\n2. Shell Script: ${data.sh_path}`);
+            } else {
+                // Fallback for offline direct previews
+                downloadOfflineFiles(configData);
+            }
+        })
+        .catch(err => {
+            // Fallback for offline previews (natively supported inside Arena sandboxed viewer)
+            downloadOfflineFiles(configData);
+        });
+    }
+
+    function downloadOfflineFiles(configData) {
+        addTerminalLog("SYSTEM", "⚠️ No active Flask backend detected. Initiating direct client-side configuration download...", "#f59e0b");
+        
+        // Download JSON
+        const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(configData, null, 4));
+        const jsonDl = document.createElement('a');
+        jsonDl.setAttribute("href", jsonStr);
+        jsonDl.setAttribute("download", "svi_config.json");
+        document.body.appendChild(jsonDl);
+        jsonDl.click();
+        jsonDl.remove();
+
+        // Download Shell Script
+        const shContent = generateShellScriptContent();
+        const shStr = "data:text/plain;charset=utf-8," + encodeURIComponent(shContent);
+        const shDl = document.createElement('a');
+        shDl.setAttribute("href", shStr);
+        shDl.setAttribute("download", "run_svi_generation.sh");
+        document.body.appendChild(shDl);
+        shDl.click();
+        shDl.remove();
+        
+        addTerminalLog("SYSTEM", "✅ SVI JSON & Shell Scripts generated and downloaded to local downloads directory!", "#10b981");
+    }
+
+    // --- LIVE SIMULATOR RENDER STATION ---
+    function toggleRendering() {
+        const overlay = document.getElementById('playOverlay');
+        const launchBtn = document.getElementById('launchRenderBtn');
+        
+        if (isRendering) {
+            // Pause
+            isRendering = false;
+            clearInterval(renderInterval);
+            overlay.style.display = 'flex';
+            launchBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run Local Simulation`;
+            addTerminalLog("SVI-ENGINE", "Rendering paused by user.", "#f59e0b");
+        } else {
+            // Start
+            isRendering = true;
+            overlay.style.display = 'none';
+            launchBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg> Pause Simulation`;
+            currentClipIndex = 0;
+            currentFrame = 0;
+            totalElapsedSeconds = 0;
+            
+            addTerminalLog("SVI-ENGINE", "🚀 Initializing SVI-Closed Loop Pipeline...", "#06b6d4");
+            addTerminalLog("SVI-ENGINE", "Warming up diffusion layers & injecting prime seeds...", "#06b6d4");
+            
+            // Render interval
+            renderInterval = setInterval(renderStep, 60);
+        }
+    }
+
+    function renderStep() {
+        const numClips = parseInt(document.getElementById('numClips').value);
+        const maxFramesPerClip = 81; // standard SVI frames per clip
+        const stepsPerClip = parseInt(document.getElementById('numSteps').value);
+        const errRecycleRate = parseFloat(document.getElementById('errRate').value);
+        
+        currentFrame++;
+        
+        // Update Timers
+        const clipProgress = (currentFrame / maxFramesPerClip) * 5.0;
+        totalElapsedSeconds = (currentClipIndex * 5.0) + clipProgress;
+        
+        document.getElementById('hudClipTimer').innerText = `CLIP: ${clipProgress.toFixed(1)}s / 5.0s`;
+        document.getElementById('hudTotalTimer').innerText = `TOTAL: ${totalElapsedSeconds.toFixed(1)}s`;
+        
+        // Progress Fill
+        const totalMaxFrames = maxFramesPerClip * numClips;
+        const totalProgressPercent = (((currentClipIndex * maxFramesPerClip) + currentFrame) / totalMaxFrames) * 100;
+        document.getElementById('hudProgressBar').style.width = `${totalProgressPercent}%`;
+        
+        // Highlight active clip in visual timeline
+        document.querySelectorAll('.timeline-node').forEach(node => node.classList.remove('active-render'));
+        const activeNode = document.getElementById(`timelineNode_${currentClipIndex}`);
+        if (activeNode) {
+            activeNode.classList.add('active-render');
+            // scroll to it
+            activeNode.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Draw visual simulation on renderCanvas
+        drawProceduralSimulation();
+        
+        // Draw real-time changing Error Recycling Heatmap
+        drawHeatmapNoise();
+
+        // Logging events on specific boundaries
+        if (currentFrame === 1) {
+            addTerminalLog("SVI-ENGINE", `🎬 Sampling Clip ${currentClipIndex + 1}/${numClips}. Seed: ${generatedSeeds[currentClipIndex]}`, "#10b981");
+            addTerminalLog("SVI-ENGINE", `Prompt: "${generatedPrompts[currentClipIndex].slice(0, 60)}..."`, "#cbd5e1");
+        }
+        
+        if (currentFrame === Math.floor(maxFramesPerClip / 2)) {
+            const generatedErr = (Math.random() * 0.05 + 0.01) * (1 - errRecycleRate);
+            const recycledErr = (Math.random() * 0.08 + 0.04) * errRecycleRate;
+            document.getElementById('heatmapResidual').innerText = `Recycled: +${recycledErr.toFixed(3)} | Drift: ${generatedErr.toFixed(4)}`;
+            addTerminalLog("RECYCLER", `Recycled visual error residuals (+${recycledErr.toFixed(3)}) using closed loop bidirectional flow matching.`, "#d946ef");
+        }
+
+        if (currentFrame >= maxFramesPerClip) {
+            currentFrame = 0;
+            currentClipIndex++;
+            
+            if (currentClipIndex >= numClips) {
+                // Done!
+                isRendering = false;
+                clearInterval(renderInterval);
+                document.getElementById('playOverlay').style.display = 'flex';
+                document.getElementById('launchRenderBtn').innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run Local Simulation`;
+                addTerminalLog("SVI-ENGINE", "🏆 Generation Complete! Infinite timeline generated without color degradation or motion drift.", "#10b981");
+                alert(`Infinite SVI Generation Completed successfully!\nTotal video length: ${numClips * 5} seconds (${numClips} clips of 5 seconds each with absolute physical continuity).`);
+            } else {
+                addTerminalLog("SVI-ENGINE", `🔄 Transitioning seamlessly to Clip ${currentClipIndex + 1}. Keeping VAE features, recycling noise buffer...`, "#06b6d4");
+            }
+        }
+    }
+
+    // --- PROCEDURAL ANIMATOR FOR CINEMATIC MOCK PREVIEWS ---
+    function drawProceduralSimulation() {
+        const width = renderCanvas.width;
+        const height = renderCanvas.height;
+        const baseIdea = document.getElementById('baseIdea').value.toLowerCase();
+        
+        ctx.fillStyle = '#060813';
+        ctx.fillRect(0, 0, width, height);
+        
+        // Scan lines
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.05)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < height; i += 8) {
+            ctx.beginPath();
+            ctx.moveTo(0, i);
+            ctx.lineTo(width, i);
+            ctx.stroke();
+        }
+        
+        // Draw customized procedurals based on topic
+        ctx.save();
+        const time = totalElapsedSeconds;
+        
+        if (baseIdea.includes('falcon') || baseIdea.includes('eagle') || baseIdea.includes('bird')) {
+            // Flying cyber bird
+            // Cloud landscape scrolling
+            ctx.fillStyle = 'rgba(10, 15, 35, 0.4)';
+            for (let i = 0; i < 5; i++) {
+                let cx = (width * 1.5 - (time * 120 + i * 200) % (width * 2));
+                let cy = 200 + Math.sin(time + i) * 30;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 80, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            // Lightning storm
+            if (Math.random() > 0.94) {
+                ctx.strokeStyle = 'rgba(165, 243, 252, 0.9)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(width * 0.7, 0);
+                ctx.lineTo(width * 0.6 + Math.random() * 50, 150);
+                ctx.lineTo(width * 0.8, 300);
+                ctx.stroke();
+            }
+            // Cyber falcon core
+            ctx.translate(width / 2, height / 2 + Math.sin(time * 3) * 15);
+            // Wings
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#06b6d4';
+            ctx.shadowBlur = 15;
+            
+            let wingAngle = Math.sin(time * 6) * 0.4;
+            // Left wing
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-120, -20 + wingAngle * 80);
+            ctx.lineTo(-80, 40);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Right wing
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(120, -20 + wingAngle * 80);
+            ctx.lineTo(80, 40);
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Body
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#d946ef';
+            ctx.shadowColor = '#d946ef';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -40);
+            ctx.lineTo(15, 20);
+            ctx.lineTo(0, 50);
+            ctx.lineTo(-15, 20);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Glow core
+            ctx.fillStyle = '#06b6d4';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(0, -10, 6, 0, Math.PI * 2);
+            ctx.fill();
+            
+        } else if (baseIdea.includes('car') || baseIdea.includes('race') || baseIdea.includes('drive')) {
+            // Speeding race car
+            // Ground scrolling lines
+            ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+            ctx.lineWidth = 2;
+            let offset = (time * 400) % 200;
+            for (let i = -200; i < width; i += 200) {
+                ctx.beginPath();
+                ctx.moveTo(i + offset, height - 80);
+                ctx.lineTo(i + offset - 80, height);
+                ctx.stroke();
+            }
+            
+            // Tunnel poles / street lamps
+            let lOffset = (time * 300) % 300;
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#06b6d4';
+            
+            ctx.beginPath();
+            ctx.moveTo(width - lOffset, 80);
+            ctx.lineTo(width - lOffset, height - 80);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(width - lOffset, 80, 15, 0, Math.PI);
+            ctx.stroke();
+            
+            // Car profile
+            ctx.translate(width / 3 + Math.sin(time * 10) * 2, height - 120 + Math.cos(time * 20) * 1);
+            
+            // Body shape
+            ctx.fillStyle = '#141b30';
+            ctx.strokeStyle = '#d946ef';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#d946ef';
+            ctx.beginPath();
+            ctx.moveTo(-80, 20);
+            ctx.lineTo(-70, 0);
+            ctx.lineTo(-10, -5);
+            ctx.lineTo(30, -35); // windshield
+            ctx.lineTo(100, -35); // roof
+            ctx.lineTo(150, 10); // tail
+            ctx.lineTo(170, 10); // spoiler
+            ctx.lineTo(175, -5);
+            ctx.lineTo(185, -5);
+            ctx.lineTo(180, 35);
+            ctx.lineTo(-80, 35);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Tires
+            ctx.fillStyle = '#070a13';
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#06b6d4';
+            
+            ctx.beginPath();
+            ctx.arc(-40, 35, 20, 0, Math.PI*2);
+            ctx.fill();
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(110, 35, 20, 0, Math.PI*2);
+            ctx.fill();
+            ctx.stroke();
+            
+            // Exhaust particles
+            if (Math.random() > 0.3) {
+                ctx.fillStyle = '#f59e0b';
+                ctx.shadowColor = '#f59e0b';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(-100 - Math.random()*30, 30 + Math.sin(time*50)*5, 4 + Math.random()*8, 0, Math.PI*2);
+                ctx.fill();
+            }
+            
+        } else if (baseIdea.includes('ocean') || baseIdea.includes('jellyfish') || baseIdea.includes('water')) {
+            // Bioluminescent jellyfish pulsing
+            let pulse = 1.0 + Math.sin(time * 2.5) * 0.25;
+            ctx.translate(width / 2, height / 2 - 30 + Math.sin(time) * 20);
+            
+            // Tentacles
+            ctx.strokeStyle = 'rgba(217, 70, 239, 0.4)';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 5;
+            ctx.shadowColor = '#d946ef';
+            
+            for (let i = -40; i <= 40; i += 10) {
+                ctx.beginPath();
+                ctx.moveTo(i, 20);
+                ctx.bezierCurveTo(
+                    i + Math.sin(time * 3 + i) * 15, 60,
+                    i - Math.sin(time * 2 + i) * 25, 120,
+                    i + Math.sin(time * 1.5 + i) * 35, 180
+                );
+                ctx.stroke();
+            }
+            
+            // Main bell shape
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.15)';
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#06b6d4';
+            ctx.beginPath();
+            ctx.arc(0, 10, 50 * pulse, Math.PI, 0, false);
+            ctx.bezierCurveTo(30, 20, -30, 20, -50 * pulse, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            
+            // Bioluminescent glow circles
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(0, -10, 4, 0, Math.PI*2);
+            ctx.arc(-20, 5, 3, 0, Math.PI*2);
+            ctx.arc(20, 5, 3, 0, Math.PI*2);
+            ctx.fill();
+            
+        } else {
+            // General Cinematic Tech Sim (Action runner or abstract)
+            ctx.translate(width / 2, height / 2);
+            ctx.rotate(time * 0.2);
+            
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#06b6d4';
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 1.5;
+            
+            // Draw continuous spinning structural rings
+            for (let r = 50; r <= 150; r += 30) {
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 1.5);
+                ctx.stroke();
+            }
+            
+            ctx.shadowColor = '#d946ef';
+            ctx.strokeStyle = '#d946ef';
+            ctx.beginPath();
+            ctx.arc(0, 0, 95 + Math.sin(time * 4) * 8, 0, Math.PI * 2);
+            ctx.stroke();
+            
+            // Moving node indicators
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            let nx = Math.cos(time * 1.5) * 110;
+            let ny = Math.sin(time * 1.5) * 110;
+            ctx.arc(nx, ny, 6, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    function drawStaticNoise() {
+        const width = renderCanvas.width;
+        const height = renderCanvas.height;
+        ctx.fillStyle = '#060813';
+        ctx.fillRect(0, 0, width, height);
+        
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.15)';
+        ctx.font = 'bold 13px Courier New';
+        ctx.textAlign = 'center';
+        ctx.fillText("READY: STANDBY INFERENCE LINK", width/2, height/2);
+    }
+
+    function drawHeatmapNoise() {
+        const hW = heatmapCanvas.width;
+        const hH = heatmapCanvas.height;
+        
+        hCtx.fillStyle = '#03050a';
+        hCtx.fillRect(0, 0, hW, hH);
+        
+        // Render 2D spatial grid blocks representing reconstructed residuals
+        const cols = 24;
+        const rows = 4;
+        const bW = hW / cols;
+        const bH = hH / rows;
+        
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                // Generate color representing residual error state
+                let noiseVal = Math.sin(c * 0.4 + r * 1.2 + totalElapsedSeconds * 2.5);
+                let color;
+                
+                if (isRendering) {
+                    // Closed loop active: highly corrected green with sparse magenta correction points
+                    if (Math.sin(c * 5 + r * 10 + totalElapsedSeconds * 8) > 0.8) {
+                        color = `rgba(217, 70, 239, ${Math.abs(noiseVal) * 0.7})`; // Magenta correction injection
+                    } else {
+                        color = `rgba(16, 185, 129, ${Math.abs(noiseVal) * 0.4})`; // Success correction green
+                    }
+                } else {
+                    // Idle state: standard static cyan/blue
+                    color = `rgba(6, 182, 212, ${Math.abs(noiseVal) * 0.25})`;
+                }
+                
+                hCtx.fillStyle = color;
+                hCtx.fillRect(c * bW + 1, r * bH + 1, bW - 2, bH - 2);
+            }
+        }
+    }
+
+    // --- TERMINAL LOGGER ---
+    function addTerminalLog(subsystem, message, color = "#10b981") {
+        const log = document.getElementById('terminalLog');
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
+        
+        const now = new Date();
+        const timeStr = `[${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}]`;
+        
+        let subPill = subsystem === "SYSTEM" ? `<span class="term-system">[SYSTEM]</span>` : `<span style="color: ${color}; font-weight: bold;">[${subsystem}]</span>`;
+        
+        line.innerHTML = `
+            <span class="term-timestamp">${timeStr}</span>
+            ${subPill}
+            <span style="color: #f1f5f9;">${message}</span>
+        `;
+        
+        log.appendChild(line);
+        log.scrollTop = log.scrollHeight;
+    }
+
+    // --- CODE EXPORT & GENERATION PANEL ---
+    function switchCodeTab(tab, element) {
+        document.querySelectorAll('.code-tab').forEach(b => b.classList.remove('active'));
+        element.classList.add('active');
+        activeCodeTab = tab;
+        updateCodeBlock();
+    }
+
+    function generateShellScriptContent() {
+        const mode = document.getElementById('modelMode').value;
+        const steps = document.getElementById('numSteps').value;
+        const cfg = document.getElementById('cfgScale').value;
+        const clips = document.getElementById('numClips').value;
+        const baseSeed = document.getElementById('baseSeed').value;
+        
+        let refPad = mode === 'shot' ? '-1' : '0';
+        let extraWeights = mode === 'shot' ? 'svi-shot.safetensors' : 'svi-film.safetensors';
+        
+        return `#!/bin/bash
+# Stable Video Infinity - Custom Prompt Stream Generation
+# Auto-generated by SVI PromptCraft Studio on ${new Date().toISOString().split('T')[0]}
+
+# Ensure environment is active
+# conda activate svi
+
+python test_svi.py \\
+    --dit_root "./weights/Wan2.1-I2V-14B-480P/" \\
+    --extra_module_root "./weights/Stable-Video-Infinity/version-1.0/${extraWeights}" \\
+    --output "videos/svi_promptcraft_output/" \\
+    --ref_pad_num ${refPad} \\
+    --cfg_scale_text ${cfg} \\
+    --num_motion_frames ${mode === 'shot' ? '1' : '5'} \\
+    --num_clips ${clips} \\
+    --num_steps ${steps} \\
+    --seed_times ${document.getElementById('seedStrategy').value === 'prime' ? '17' : '42'} \\
+    --seed ${baseSeed} \\
+    --prompt_path "./svi_config.json"
+`;
+    }
+
+    function updateCodeBlock() {
+        const pre = document.getElementById('codeContentPre');
+        const mode = document.getElementById('modelMode').value;
+        const steps = document.getElementById('numSteps').value;
+        const cfg = document.getElementById('cfgScale').value;
+        const clips = document.getElementById('numClips').value;
+        const errRecycleRate = document.getElementById('errRate').value;
+        
+        if (activeCodeTab === 'shell') {
+            pre.innerText = generateShellScriptContent();
+        } else if (activeCodeTab === 'json') {
+            const jsonObject = {
+                "svi_metadata": {
+                    "pipeline": "Stable Video Infinity Autoregressive Loop",
+                    "mode": mode,
+                    "resolution": document.getElementById('resolution').value,
+                    "global_cfg_scale": parseFloat(cfg),
+                    "global_steps": parseInt(steps),
+                    "noise_error_recycling_rate": parseFloat(errRecycleRate),
+                    "continuous_takes": true
+                },
+                "prompts": generatedPrompts,
+                "seeds": generatedSeeds
+            };
+            pre.innerText = JSON.stringify(jsonObject, null, 4);
+        } else if (activeCodeTab === 'python') {
+            pre.innerText = `import os\nimport torch\nfrom diffsynth import ModelManager, SVIVideoPipeline\n\n# Initialize SVI error-recycling closed loop pipeline\nmodel_manager = ModelManager(\n    dit_root="weights/Wan2.1-I2V-14B-480P/",\n    lora_path="weights/Stable-Video-Infinity/version-1.0/svi-film.safetensors"\n)\npipe = SVIVideoPipeline(model_manager, error_recycling_rate=${errRecycleRate})\n\nprompt_stream = [\n` + generatedPrompts.map(p => `    "${p.slice(0, 80)}..."`).join(",\n") + `\n]\n\nseeds = ${JSON.stringify(generatedSeeds)}\n\nprint("🚀 Launching infinite video stream with learned error self-correction...")\nfor i, prompt in enumerate(prompt_stream):\n    pipe.generate_clip(\n        prompt=prompt,\n        steps=${steps},\n        cfg_scale=${cfg},\n        seed=seeds[i],\n        output_path=f"videos/clip_{i}.mp4"\n    )\nprint("🏆 Multi-clip infinite stream complete with zero color degradation!")`;
+        }
+    }
+
+    function copyCodeContent() {
+        const text = document.getElementById('codeContentPre').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("Code snippet copied to clipboard!");
+            addTerminalLog("SYSTEM", "Configuration code snippet copied to clipboard.", "#3b82f6");
+        }).catch(err => {
+            alert("Failed to copy code: " + err);
+        });
+    }
+</script>
+
+</body>
+</html>
